@@ -117,7 +117,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "fastapi", extras = ["standard"], specifier = "==0.165.0" },
+    { name = "fastapi", extras = ["standard"], specifier = ">=0.165.0" },
     { name = "pwdlib", extras = ["argon2"], specifier = "==0.4.2" },
     { name = "pyjwt", specifier = "==2.15.1" },
     { name = "pyotp", specifier = "==2.9.0" },
