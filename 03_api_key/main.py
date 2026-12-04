@@ -27,6 +27,7 @@ def new_api_key() -> str:
 def hash_key(api_key: str) -> str:
     """A fast hash is fine here: the key is long and random, so it cannot be guessed (unlike passwords)."""
     # TODO 1: return the SHA-256 hex digest of the key (hashlib.sha256(...).hexdigest())
+    return hashlib.sha256(api_key.encode()).hexdigest()
     return api_key  # currently the key is stored in plaintext!
 
 
@@ -42,8 +43,15 @@ def get_station(api_key: Annotated[str | None, Depends(api_key_header)]) -> str:
     # TODO 2: look up hash_key(api_key) in STATIONS.
     #         Missing key, wrong prefix or unknown key -> HTTPException 401
     #         with headers={"WWW-Authenticate": "ApiKey"}.
-    return "unknown"  # currently everyone is accepted!
 
+    if STATIONS.get(hash_key(api_key or "")) is None or not api_key or not api_key.startswith(KEY_PREFIX):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid API key",
+            headers={"WWW-Authenticate": "ApiKey"},
+        )
+
+    return STATIONS[hash_key(api_key or "")]
 
 CurrentStation = Annotated[str, Depends(get_station)]
 
@@ -71,7 +79,7 @@ def list_measurements():
 
 
 # TODO 3: every route of this router needs a valid station key -> dependencies=[...]
-station_router = APIRouter(prefix="/station", tags=["station"])
+station_router = APIRouter(prefix="/station", tags=["station"], dependencies=[Depends(get_station)])
 
 
 @station_router.get("/ping")
